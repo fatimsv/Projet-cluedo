@@ -1,6 +1,6 @@
 package histoire.carte;
 
-public enum ELieu implements ICarte {
+public enum ELieu {
     Bureau,
     Bibliotheque,
     Salle_de_billard,
@@ -9,10 +9,5 @@ public enum ELieu implements ICarte {
     Hall,
     Salon,
     Salle_a_manger,
-    Cuisine;
-
-    @Override
-    public String getNom() {
-        return this.name();
-    }
+    Cuisine
 }
