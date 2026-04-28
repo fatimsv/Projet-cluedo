@@ -115,8 +115,9 @@ public class ConnexionJoueur {
             return;
         }
 
-        // Cas 3 : message valide, on l'affiche pour vérifier (étape 4 dispatchera)
+        // Cas 3 : message valide, on délègue à la chaîne d'experts
         System.out.println("[" + (pseudo == null ? "?" : pseudo) + "] " + message);
+        serveur.traiterMessage(message, this);
     }
 
     // ====== Envoi de messages au client ======

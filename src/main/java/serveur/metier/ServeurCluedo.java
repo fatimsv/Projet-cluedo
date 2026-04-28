@@ -3,6 +3,7 @@ package serveur.metier;
 import histoire.partie.Superviseur;
 import plateau.PlateauCluedoException;
 import serveur.exception.ServeurException;
+import serveur.protocole.Expert;
 import serveur.reseau.ConnexionJoueur;
 import serveur.reseau.ThreadAcceptConnexion;
 
@@ -10,14 +11,17 @@ import java.util.ArrayList;
 
 /**
  * Classe principale du serveur Cluedo.
- * Elle ne gère pas les sockets : elle garde juste la liste des joueurs connectés
- * et le Superviseur qui s'occupe de la partie.
+ * Elle ne gère pas les sockets : elle garde juste la liste des joueurs connectés,
+ * le Superviseur qui s'occupe de la partie, et la chaîne d'experts qui traite les messages.
  */
 public class ServeurCluedo {
 
     private int port;
     private ArrayList<ConnexionJoueur> connexions = new ArrayList<>();
     private Superviseur superviseur;
+
+    /** Le premier expert de la chaîne de responsabilité. */
+    private Expert chaineExperts;
 
     public ServeurCluedo(int port) throws PlateauCluedoException {
         this.port = port;
@@ -64,5 +68,22 @@ public class ServeurCluedo {
 
     public ArrayList<ConnexionJoueur> getConnexions() {
         return connexions;
+    }
+
+    /** Branche le premier expert de la chaîne. Sera appelé à l'étape 5. */
+    public void setChaineExperts(Expert chaineExperts) {
+        this.chaineExperts = chaineExperts;
+    }
+
+    /**
+     * Méthode appelée par ConnexionJoueur quand un message valide est reçu.
+     * On délègue au premier expert de la chaîne.
+     */
+    public void traiterMessage(String message, ConnexionJoueur emetteur) {
+        if (chaineExperts == null) {
+            emetteur.envoyerErreur("La chaîne d'experts n'est pas encore configurée");
+            return;
+        }
+        chaineExperts.recevoir(message, emetteur);
     }
 }
